@@ -28,7 +28,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class ZombifiedRabbit extends Rabbit implements Enemy {
     public ZombifiedRabbit(EntityType<? extends Rabbit> p_29656_, Level p_29657_) {

@@ -18,8 +18,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import org.jetbrains.annotations.Nullable;
-
+import org.jspecify.annotations.Nullable;
 
 public class TropicalSlimeRenderer extends MobRenderer<TropicalSlime, TropicalSlimeRenderState, SlimeModel> {
     public static final Identifier SLIME_LOCATION = Identifier.fromNamespaceAndPath(EarthMobsMod.MODID, "textures/entity/tropical_slime/tropical_slime.png");

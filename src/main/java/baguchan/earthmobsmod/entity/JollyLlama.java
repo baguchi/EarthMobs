@@ -7,7 +7,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.equine.Llama;
 import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class JollyLlama extends Llama {
     public JollyLlama(EntityType<? extends JollyLlama> p_30750_, Level p_30751_) {
