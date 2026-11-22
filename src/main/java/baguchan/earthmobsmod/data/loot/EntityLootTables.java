@@ -104,7 +104,7 @@ public class EntityLootTables extends EntityLootSubProvider {
                                                         .apply(SmeltItemFunction.smelted().when(this.shouldSmeltLoot()))
                                                         .apply(EnchantedCountIncreaseFunction.lootingMultiplier(enchantments, ContextFloatProviders.between(0, 1)))
                                         )
-                        ).withPool(createWoolyCowDispatchPool(Items.WOOL.white())));
+                        ).withPool(createWoolyCowDispatchPool(Items.WOOL.brown())));
         this.add(ModEntities.UMBRA_COW.get(),
                 LootTable.lootTable()
                         .withPool(
