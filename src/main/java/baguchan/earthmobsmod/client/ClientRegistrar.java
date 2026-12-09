@@ -11,15 +11,12 @@ import baguchan.earthmobsmod.client.render.layer.MossSheepLayer;
 import baguchan.earthmobsmod.client.render.layer.MuddyPigFlowerLayer;
 import baguchan.earthmobsmod.client.render.layer.MuddyPigMudLayer;
 import baguchan.earthmobsmod.client.render.zombie.*;
-import baguchan.earthmobsmod.fluidtype.MudFluidType;
+import baguchan.earthmobsmod.fluid.MudFluid;
 import baguchan.earthmobsmod.registry.ModCapability;
 import baguchan.earthmobsmod.registry.ModEntities;
-import baguchan.earthmobsmod.registry.ModFluidTypes;
 import baguchan.earthmobsmod.registry.ModFluids;
 import baguchi.bagus_lib.client.event.RegisterBagusKeyframeEvents;
 import com.google.common.reflect.TypeToken;
-import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.model.animal.chicken.BabyChickenModel;
 import net.minecraft.client.model.animal.cow.BabyCowModel;
 import net.minecraft.client.model.animal.cow.CowModel;
@@ -28,15 +25,17 @@ import net.minecraft.client.model.animal.pig.PigModel;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.monster.zombie.ZombieModel;
-import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.entity.PigRenderer;
 import net.minecraft.client.renderer.entity.SheepRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
-import net.minecraft.client.renderer.oit.OitPipelineSet;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.EntityRenderPipelineVariant;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import net.minecraft.util.context.ContextKey;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -48,7 +47,7 @@ import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 
-import static net.minecraft.client.renderer.RenderPipelines.ENTITY_SNIPPET;
+import java.util.function.Function;
 
 
 @EventBusSubscriber(modid = EarthMobsMod.MODID, value = Dist.CLIENT)
@@ -57,16 +56,22 @@ public class ClientRegistrar {
     public static final ContextKey<Float> SHAKE = new ContextKey<>(Identifier.fromNamespaceAndPath(EarthMobsMod.MODID, "shake"));
 
     public static final Identifier SHAKE_ANIMATION = Identifier.fromNamespaceAndPath(EarthMobsMod.MODID, "shake");
-    public static final RenderPipeline ANIMATION_ENTITY =
-            RenderPipeline.builder(ENTITY_SNIPPET)
-                    .withLocation(EarthMobsMod.prefix("pipeline/animation_entity"))
-                    .withShaderDefine("APPLY_TEXTURE_MATRIX")
-                    .withShaderDefine("ALPHA_CUTOUT", 0.1F)
-                    .withBindGroupLayout(BindGroupLayouts.SAMPLER1)
-                    .withColorTargetState(ColorTargetState.DEFAULT)
-                    .withCull(false)
-                    .build();
-    public static final OitPipelineSet OIT_ANIMATION_ENTITY = OitPipelineSet.builder(
+    private static final Function<Identifier, RenderType> ANIMATION_ENTITY = Util.memoize(
+            texture -> {
+                RenderSetup state = RenderSetup.nonOitBuilder(
+                                RenderPipelines.entity(new RenderPipelines.EntityParameters(EntityRenderPipelineVariant.BREEZE_WIND, null))
+                        )
+                        .withTexture("Sampler0", texture)
+                        .useLightmap()
+                        .useOverlay()
+                        .affectsCrumbling()
+                        .setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
+                        .createRenderSetup();
+                return RenderType.create("entity_cutout_cull", state);
+            }
+    );
+
+    /*public static final OitPipelineSet OIT_ANIMATION_ENTITY = OitPipelineSet.builder(
                     // A suffix for naming the pipeline.
                     EarthMobsMod.prefix("oit_animation_entity"),
                     // The basic builder for the three phases.
@@ -86,7 +91,7 @@ public class ClientRegistrar {
             // so it should be provided during the final phase (i.e., accumulate).
             .withAccumulateModifier(accumulate -> accumulate.withBindGroupLayout(BindGroupLayouts.SAMPLER2))
             .build();
-
+*/
 
     private static final FluidModel.Unbaked MUD_MODEL = new FluidModel.Unbaked(
             new Material(EarthMobsMod.prefix("block/mud")),
@@ -199,17 +204,16 @@ public class ClientRegistrar {
 
     @SubscribeEvent
     public static void registerClientExtension(RegisterClientExtensionsEvent event) {
-        event.registerFluidType(new MudFluidType.MudRender(), ModFluidTypes.MUD.get());
+        event.registerFluid(new MudFluid.MudRender(), ModFluids.MUD.get());
     }
 
     @SubscribeEvent
-    public static void registerClientExtension(RegisterRenderPipelinesEvent event) {
-        event.registerPipeline(ANIMATION_ENTITY);
+    public static void registerPipeline(RegisterRenderPipelinesEvent event) {
     }
 
     @SubscribeEvent
-    public static void screenEvent(RegisterFluidModelsEvent event) {
-        event.register(MUD_MODEL, ModFluids.MUD.get(), ModFluids.MUD_FLOW.get());
+    public static void fluidModelEvent(RegisterFluidModelsEvent event) {
+        event.register(ModFluids.MUD.get(), MUD_MODEL);
     }
 
 

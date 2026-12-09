@@ -112,9 +112,9 @@ public class MobPotItem extends MobBucketItem {
         return !p_40701_.hasInfiniteMaterials() ? new ItemStack(Items.FLOWER_POT) : p_40700_;
     }
 
-    @Override
-    protected boolean canBlockContainFluid(@javax.annotation.Nullable Player player, Level worldIn, BlockPos posIn, BlockState blockstate) {
-        return blockstate.getBlock() instanceof LiquidBlockContainer && ((LiquidBlockContainer) blockstate.getBlock()).canPlaceLiquid(player, worldIn, posIn, blockstate, this.content);
-    }
 
+    @Override
+    protected boolean canBlockContainFluid(@org.jspecify.annotations.Nullable Player player, Level level, BlockPos pos, BlockState clicked, ItemStack containerItem) {
+        return clicked.getBlock() instanceof LiquidBlockContainer && ((LiquidBlockContainer) clicked.getBlock()).canPlaceLiquid(player, level, pos, clicked, this.content);
+    }
 }

@@ -1,52 +1,36 @@
 package baguchan.earthmobsmod.fluid;
 
+import baguchan.earthmobsmod.EarthMobsMod;
 import baguchan.earthmobsmod.registry.ModBlocks;
-import baguchan.earthmobsmod.registry.ModFluidTypes;
-import baguchan.earthmobsmod.registry.ModFluids;
 import baguchan.earthmobsmod.registry.ModItems;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.WaterFluid;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidExtensions;
 
 public abstract class MudFluid extends WaterFluid {
 
-	protected MudFluid() {
-		super();
+	protected MudFluid(Fluid.Properties properties) {
+		super(properties);
 	}
-
 	@Override
-	public Fluid getFlowing() {
-		return ModFluids.MUD_FLOW.get();
-	}
-
-	@Override
-	public Fluid getSource() {
-		return ModFluids.MUD.get();
-	}
-
-	@Override
-	public FluidType getFluidType() {
-		return ModFluidTypes.MUD.get();
-	}
-
-	@Override
-	public Item getBucket() {
-		return ModItems.MUD_BUCKET.get();
+	public ResourceKey<Item> getBucket() {
+		return ModItems.MUD_BUCKET.key();
 	}
 
 	@Override
@@ -57,14 +41,6 @@ public abstract class MudFluid extends WaterFluid {
 	@Override
 	protected boolean isRandomlyTicking() {
 		return true;
-	}
-
-	public boolean isSame(Fluid p_207187_1_) {
-		return p_207187_1_ == ModFluids.MUD.get() || p_207187_1_ == ModFluids.MUD_FLOW.get();
-	}
-
-	protected float getExplosionResistance() {
-		return 100.0F;
 	}
 
 
@@ -122,41 +98,14 @@ public abstract class MudFluid extends WaterFluid {
 		super.spreadTo(p_76220_, p_76221_, p_76222_, p_76223_, p_76224_);
 	}
 
-	public boolean canBeReplacedWith(FluidState p_76233_, BlockGetter p_76234_, BlockPos p_76235_, Fluid p_76236_, Direction p_76237_) {
-		return !this.isSame(p_76236_);
-	}
+	public static class MudRender implements IClientFluidExtensions {
+		private static final Identifier TEXTURE_STILL = Identifier.fromNamespaceAndPath(EarthMobsMod.MODID, "block/mud");
+		private static final Identifier TEXTURE_FLOW = Identifier.fromNamespaceAndPath(EarthMobsMod.MODID, "block/flowing_mud");
+		private static final Identifier TEXTURE_OVERLAY = Identifier.fromNamespaceAndPath(EarthMobsMod.MODID, "textures/block/mud.png");
 
-	public static class Flowing extends MudFluid {
-		public Flowing() {
-			super();
-			registerDefaultState(getStateDefinition().any().setValue(LEVEL, 7));
-		}
-
-		protected void createFluidStateDefinition(StateDefinition.Builder<Fluid, FluidState> builder) {
-			super.createFluidStateDefinition(builder);
-			builder.add(LEVEL);
-		}
-
-		public int getAmount(FluidState state) {
-			return state.getValue(LEVEL);
-		}
-
-		public boolean isSource(FluidState state) {
-			return false;
-		}
-	}
-
-	public static class Source extends MudFluid {
-		public Source() {
-			super();
-		}
-
-		public int getAmount(FluidState state) {
-			return 8;
-		}
-
-		public boolean isSource(FluidState state) {
-			return true;
+		@Override
+		public Identifier getRenderOverlayTexture(Minecraft mc) {
+			return TEXTURE_OVERLAY;
 		}
 	}
 }

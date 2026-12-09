@@ -36,7 +36,7 @@ public class TropicalBallItem extends Item {
         }
 
         livingEntity.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 300));
-        livingEntity.setAirSupply(Mth.clamp(livingEntity.getAirSupply() + 600, 0, livingEntity.getMaxAirSupply()));
+        livingEntity.setAirSupply(Math.clamp(livingEntity.getAirSupply() + 600, 0, livingEntity.getMaxAirSupply()));
 
         return stack;
     }
