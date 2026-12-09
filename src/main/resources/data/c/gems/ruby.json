@@ -1,9 +1,0 @@
-{
-  "values": [
-    "earthmobsmod:ruby",
-    {
-      "id": "#c:rubies",
-      "required": false
-    }
-  ]
-}
