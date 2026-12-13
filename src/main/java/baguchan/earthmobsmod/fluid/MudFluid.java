@@ -23,9 +23,9 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.WaterFluid;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidExtensions;
 
-public abstract class MudFluid extends WaterFluid {
+public class MudFluid extends WaterFluid {
 
-	protected MudFluid(Fluid.Properties properties) {
+	public MudFluid(Fluid.Properties properties) {
 		super(properties);
 	}
 	@Override
@@ -49,6 +49,7 @@ public abstract class MudFluid extends WaterFluid {
 		return false;
 	}
 
+	@Override
 	public BlockState createLegacyBlock(FluidState p_204527_1_) {
 		return ModBlocks.MUD.get().defaultBlockState().setValue(LiquidBlock.LEVEL, Integer.valueOf(getLegacyLevel(p_204527_1_)));
 	}
